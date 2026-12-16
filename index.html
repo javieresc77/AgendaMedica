@@ -1,0 +1,1773 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#0f766e" />
+  <title>Mis Citas Médicas</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --surface: #ffffff;
+      --surface-muted: #f8fafc;
+      --text: #0f172a;
+      --text-muted: #475569;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --primary: #0f766e;
+      --primary-hover: #115e59;
+      --primary-soft: #ccfbf1;
+      --primary-text: #134e4a;
+
+      --kine-bg: #e0f2fe;
+      --kine-text: #0369a1;
+      --kine-accent: #0284c7;
+
+      --dental-bg: #ede9fe;
+      --dental-text: #6d28d9;
+      --dental-accent: #7c3aed;
+
+      --otras-bg: #fef3c7;
+      --otras-text: #b45309;
+      --otras-accent: #d97706;
+
+      --status-pending-bg: #eff6ff;
+      --status-pending-text: #1d4ed8;
+      --status-pending-border: #bfdbfe;
+
+      --status-done-bg: #ecfdf5;
+      --status-done-text: #047857;
+      --status-done-border: #a7f3d0;
+
+      --status-cancel-bg: #fff1f2;
+      --status-cancel-text: #be123c;
+      --status-cancel-border: #fecdd3;
+
+      --danger: #dc2626;
+      --danger-soft: #fee2e2;
+      --radius: 16px;
+      --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+      --shadow-md: 0 6px 18px rgba(15, 23, 42, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      line-height: 1.45;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px));
+    }
+
+    .app-shell {
+      max-width: 600px;
+      margin: 0 auto;
+      min-height: 100vh;
+    }
+
+    /* Header */
+    .header {
+      background: linear-gradient(135deg, #0f766e 0%, #0d9488 100%);
+      color: #ffffff;
+      padding: calc(18px + env(safe-area-inset-top, 0px)) 16px 20px;
+      border-bottom-left-radius: 24px;
+      border-bottom-right-radius: 24px;
+      box-shadow: var(--shadow-md);
+    }
+
+    .header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .header-title {
+      margin: 0;
+      font-size: 1.4rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .header-subtitle {
+      margin: 2px 0 0;
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .btn-icon-header {
+      background: rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 12px;
+      min-height: 44px;
+      padding: 0 12px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .btn-icon-header:active {
+      background: rgba(255, 255, 255, 0.28);
+      transform: scale(0.98);
+    }
+
+    /* Next appointment banner */
+    .next-card {
+      background: rgba(255, 255, 255, 0.15);
+      backdrop-filter: blur(8px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      border-radius: 16px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+    }
+
+    .next-label {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      font-weight: 700;
+      color: #ccfbf1;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .next-main {
+      font-size: 1.02rem;
+      font-weight: 700;
+      margin: 0 0 2px;
+    }
+
+    .next-meta {
+      font-size: 0.88rem;
+      color: rgba(255, 255, 255, 0.92);
+    }
+
+    /* Stats row */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.14);
+      border-radius: 12px;
+      padding: 8px 10px;
+      text-align: center;
+    }
+
+    .stat-value {
+      font-size: 1.2rem;
+      font-weight: 800;
+      line-height: 1.1;
+    }
+
+    .stat-label {
+      font-size: 0.74rem;
+      color: rgba(255, 255, 255, 0.88);
+      margin-top: 2px;
+    }
+
+    /* Controls / Filters */
+    .controls {
+      padding: 14px 16px 8px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(241, 245, 249, 0.94);
+      backdrop-filter: blur(8px);
+    }
+
+    .filter-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 6px;
+      scrollbar-width: none;
+    }
+
+    .filter-row::-webkit-scrollbar {
+      display: none;
+    }
+
+    .filter-pill {
+      flex: 0 0 auto;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 999px;
+      border: 1.5px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.15s ease;
+    }
+
+    .filter-pill .pill-count {
+      background: var(--bg);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-weight: 700;
+    }
+
+    .filter-pill.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .filter-pill.active .pill-count {
+      background: rgba(255, 255, 255, 0.24);
+      color: #ffffff;
+    }
+
+    .subfilter-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 6px;
+    }
+
+    .status-select {
+      min-height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.9rem;
+      font-weight: 600;
+      padding: 4px 10px;
+    }
+
+    .list-count-label {
+      font-size: 0.84rem;
+      color: var(--text-light);
+      font-weight: 600;
+    }
+
+    /* Appointment List */
+    .list-container {
+      padding: 6px 16px 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      border-left: 5px solid var(--kine-accent);
+      box-shadow: var(--shadow-sm);
+      padding: 14px;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    .card[data-category="Kinesiología"] {
+      border-left-color: var(--kine-accent);
+    }
+
+    .card[data-category="Dental"] {
+      border-left-color: var(--dental-accent);
+    }
+
+    .card[data-category="Otras"] {
+      border-left-color: var(--otras-accent);
+    }
+
+    .card.is-asistida {
+      background: #f6fef9;
+      border-color: var(--status-done-border);
+      border-left-color: #10b981;
+    }
+
+    .card.is-cancelada {
+      background: #fffafa;
+      border-color: var(--status-cancel-border);
+      border-left-color: #f43f5e;
+      opacity: 0.84;
+    }
+
+    .card-top {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .badges-wrap {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .cat-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .cat-kine {
+      background: var(--kine-bg);
+      color: var(--kine-text);
+    }
+
+    .cat-dental {
+      background: var(--dental-bg);
+      color: var(--dental-text);
+    }
+
+    .cat-otras {
+      background: var(--otras-bg);
+      color: var(--otras-text);
+    }
+
+    .status-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid transparent;
+    }
+
+    .status-pendiente {
+      background: var(--status-pending-bg);
+      color: var(--status-pending-text);
+      border-color: var(--status-pending-border);
+    }
+
+    .status-asistida {
+      background: var(--status-done-bg);
+      color: var(--status-done-text);
+      border-color: var(--status-done-border);
+    }
+
+    .status-cancelada {
+      background: var(--status-cancel-bg);
+      color: var(--status-cancel-text);
+      border-color: var(--status-cancel-border);
+    }
+
+    .next-tag {
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: #0f766e;
+      color: #ffffff;
+      padding: 3px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    /* Quick Checkbox + Card Main */
+    .card-body-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .check-toggle {
+      flex: 0 0 auto;
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      border: 2px solid #cbd5e1;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      color: transparent;
+      transition: all 0.15s ease;
+      margin-top: 2px;
+    }
+
+    .check-toggle:active {
+      transform: scale(0.94);
+    }
+
+    .check-toggle.checked {
+      background: #10b981;
+      border-color: #10b981;
+      color: #ffffff;
+    }
+
+    .check-toggle.cancelled {
+      background: #ffe4e6;
+      border-color: #fda4af;
+      color: #be123c;
+    }
+
+    .card-info {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .card-datetime {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .card-date {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--text);
+      text-transform: capitalize;
+    }
+
+    .card-time {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--primary);
+      background: var(--primary-soft);
+      padding: 2px 8px;
+      border-radius: 8px;
+    }
+
+    .card.is-cancelada .card-date,
+    .card.is-cancelada .card-time,
+    .card.is-cancelada .card-title {
+      text-decoration: line-through;
+    }
+
+    .card-title {
+      margin: 0 0 4px;
+      font-size: 1.04rem;
+      font-weight: 700;
+      color: var(--text);
+      word-break: break-word;
+    }
+
+    .card-location {
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .card-location svg {
+      flex: 0 0 auto;
+      margin-top: 2px;
+      color: var(--text-light);
+    }
+
+    .card-notes {
+      font-size: 0.85rem;
+      color: var(--text-light);
+      background: var(--surface-muted);
+      border-radius: 8px;
+      padding: 6px 10px;
+      margin-top: 6px;
+    }
+
+    /* Card Action Footer */
+    .card-actions {
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .status-group {
+      display: flex;
+      gap: 4px;
+      background: var(--bg);
+      padding: 3px;
+      border-radius: 11px;
+    }
+
+    .status-btn {
+      min-height: 36px;
+      padding: 0 10px;
+      border: none;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .status-btn.active-pendiente {
+      background: #ffffff;
+      color: var(--status-pending-text);
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .status-btn.active-asistida {
+      background: #10b981;
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .status-btn.active-cancelada {
+      background: #f43f5e;
+      color: #ffffff;
+      box-shadow: 0 1px 2px rgba(0,0,0,0.08);
+    }
+
+    .crud-group {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-small {
+      min-height: 38px;
+      padding: 0 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .btn-small:active {
+      background: var(--bg);
+    }
+
+    .btn-small.btn-delete {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+
+    /* Tools / Backup Section */
+    .tools-section {
+      margin: 12px 16px 24px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .tools-title {
+      margin: 0 0 4px;
+      font-size: 1rem;
+      font-weight: 800;
+    }
+
+    .tools-desc {
+      margin: 0 0 12px;
+      font-size: 0.85rem;
+      color: var(--text-light);
+    }
+
+    .tools-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-tool {
+      min-height: 46px;
+      padding: 8px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      text-align: center;
+    }
+
+    .btn-tool:active {
+      background: var(--border);
+    }
+
+    .btn-tool.btn-reset {
+      color: var(--danger);
+      border-color: #fecaca;
+      background: #fff5f5;
+    }
+
+    /* Floating Add Button */
+    .fab-wrap {
+      position: fixed;
+      bottom: calc(16px + env(safe-area-inset-bottom, 0px));
+      left: 50%;
+      transform: translateX(-50%);
+      width: calc(100% - 32px);
+      max-width: 568px;
+      z-index: 30;
+      pointer-events: none;
+    }
+
+    .fab-btn {
+      pointer-events: auto;
+      width: 100%;
+      min-height: 54px;
+      border: none;
+      border-radius: 16px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1.05rem;
+      font-weight: 800;
+      box-shadow: 0 10px 24px rgba(15, 118, 110, 0.35);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .fab-btn:active {
+      background: var(--primary-hover);
+      transform: scale(0.99);
+    }
+
+    /* Empty state */
+    .empty-state {
+      text-align: center;
+      padding: 36px 20px;
+      background: var(--surface);
+      border: 1.5px dashed var(--border);
+      border-radius: var(--radius);
+      color: var(--text-light);
+    }
+
+    .empty-state p {
+      margin: 6px 0 0;
+      font-size: 0.94rem;
+    }
+
+    /* Modal / Bottom Sheet */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.52);
+      z-index: 50;
+      display: none;
+      align-items: flex-end;
+      justify-content: center;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    @media (min-width: 600px) {
+      .modal-backdrop {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    .modal-sheet {
+      background: var(--surface);
+      width: 100%;
+      max-width: 540px;
+      max-height: 92vh;
+      overflow-y: auto;
+      border-top-left-radius: 22px;
+      border-top-right-radius: 22px;
+      padding: 18px 18px calc(20px + env(safe-area-inset-bottom, 0px));
+      box-shadow: 0 -8px 30px rgba(15, 23, 42, 0.22);
+    }
+
+    @media (min-width: 600px) {
+      .modal-sheet {
+        border-radius: 22px;
+      }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 1.2rem;
+      font-weight: 800;
+    }
+
+    .btn-close {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--surface-muted);
+      color: var(--text);
+      font-size: 1.25rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .form-group {
+      margin-bottom: 12px;
+    }
+
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 5px;
+    }
+
+    input[type="text"],
+    input[type="date"],
+    input[type="time"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: #ffffff;
+      color: var(--text);
+      font-family: inherit;
+      font-size: 16px;
+    }
+
+    textarea {
+      min-height: 76px;
+      resize: vertical;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(15, 118, 110, 0.14);
+    }
+
+    .modal-footer {
+      display: flex;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .btn-primary {
+      flex: 1;
+      min-height: 48px;
+      border: none;
+      border-radius: 12px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      min-height: 48px;
+      padding: 0 18px;
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.96rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-danger {
+      flex: 1;
+      min-height: 48px;
+      border: none;
+      border-radius: 12px;
+      background: var(--danger);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      top: calc(16px + env(safe-area-inset-top, 0px));
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #0f172a;
+      color: #ffffff;
+      padding: 11px 18px;
+      border-radius: 999px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.22);
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.22s ease;
+      z-index: 80;
+      max-width: 90vw;
+      text-align: center;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <header class="header">
+      <div class="header-top">
+        <div>
+          <h1 class="header-title">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="3" />
+              <line x1="16" y1="2" x2="16" y2="6" />
+              <line x1="8" y1="2" x2="8" y2="6" />
+              <line x1="3" y1="10" x2="21" y2="10" />
+              <path d="M9 16l2 2 4-4" />
+            </svg>
+            Mis Citas Médicas
+          </h1>
+          <p class="header-subtitle">Control simple guardado en tu dispositivo</p>
+        </div>
+        <button type="button" class="btn-icon-header" id="btnCopyHeader" title="Copiar resumen">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          Resumen
+        </button>
+      </div>
+
+      <div class="next-card" id="nextBanner">
+        <div class="next-label">
+          <span>Próxima cita pendiente</span>
+          <span id="nextCountdown"></span>
+        </div>
+        <div class="next-main" id="nextTitle">Sin citas pendientes</div>
+        <div class="next-meta" id="nextMeta">Agrega una nueva cita con el botón inferior.</div>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-box">
+          <div class="stat-value" id="statPending">0</div>
+          <div class="stat-label">Pendientes</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="statDone">0</div>
+          <div class="stat-label">Asistidas</div>
+        </div>
+        <div class="stat-box">
+          <div class="stat-value" id="statTotal">0</div>
+          <div class="stat-label">Total</div>
+        </div>
+      </div>
+    </header>
+
+    <section class="controls" aria-label="Filtros de citas">
+      <div class="filter-row" id="categoryFilters">
+        <button type="button" class="filter-pill active" data-cat="Todas">Todas <span class="pill-count" id="countTodas">0</span></button>
+        <button type="button" class="filter-pill" data-cat="Kinesiología">Kinesiología <span class="pill-count" id="countKine">0</span></button>
+        <button type="button" class="filter-pill" data-cat="Dental">Dental <span class="pill-count" id="countDental">0</span></button>
+        <button type="button" class="filter-pill" data-cat="Otras">Otras <span class="pill-count" id="countOtras">0</span></button>
+      </div>
+      <div class="subfilter-row">
+        <span class="list-count-label" id="visibleCountLabel">Mostrando 0 citas</span>
+        <select id="statusFilter" class="status-select" aria-label="Filtrar por estado">
+          <option value="todos">Todos los estados</option>
+          <option value="pendiente">Solo pendientes</option>
+          <option value="asistida">Solo asistidas</option>
+          <option value="cancelada">Solo canceladas</option>
+        </select>
+      </div>
+    </section>
+
+    <main class="list-container" id="appointmentsList"></main>
+
+    <section class="tools-section" aria-label="Respaldo y opciones">
+      <h2 class="tools-title">Respaldo y opciones</h2>
+      <p class="tools-desc">Tus cambios se guardan automáticamente en este navegador (localStorage). Exporta un archivo JSON si quieres llevar tu historial a otro dispositivo.</p>
+      <div class="tools-grid">
+        <button type="button" class="btn-tool" id="btnExport">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="7 10 12 15 17 10" />
+            <line x1="12" y1="15" x2="12" y2="3" />
+          </svg>
+          Exportar JSON
+        </button>
+        <button type="button" class="btn-tool" id="btnImportTrigger">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+            <polyline points="17 8 12 3 7 8" />
+            <line x1="12" y1="3" x2="12" y2="15" />
+          </svg>
+          Importar JSON
+        </button>
+        <button type="button" class="btn-tool" id="btnCopySummary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <rect x="9" y="9" width="13" height="13" rx="2" />
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+          </svg>
+          Copiar resumen
+        </button>
+        <button type="button" class="btn-tool btn-reset" id="btnReset">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="1 4 1 10 7 10" />
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10" />
+          </svg>
+          Restablecer iniciales
+        </button>
+      </div>
+      <input type="file" id="importFileInput" accept=".json,application/json" style="display:none" />
+    </section>
+  </div>
+
+  <div class="fab-wrap">
+    <button type="button" class="fab-btn" id="btnAdd">
+      <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <line x1="12" y1="5" x2="12" y2="19" />
+        <line x1="5" y1="12" x2="19" y2="12" />
+      </svg>
+      Agregar nueva cita
+    </button>
+  </div>
+
+  <!-- Modal Agregar / Editar -->
+  <div class="modal-backdrop" id="formModal" role="dialog" aria-modal="true" aria-labelledby="formModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="formModalTitle">Nueva cita</h2>
+        <button type="button" class="btn-close" id="btnCloseForm" aria-label="Cerrar">&times;</button>
+      </div>
+      <form id="appointmentForm">
+        <input type="hidden" id="fieldId" />
+        <div class="form-group">
+          <label for="fieldCategory">Especialidad / Tipo</label>
+          <select id="fieldCategory" required>
+            <option value="Kinesiología">Kinesiología</option>
+            <option value="Dental">Dental</option>
+            <option value="Otras">Otras</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="fieldTitle">Título o motivo</label>
+          <input type="text" id="fieldTitle" placeholder="Ej: Sesión de Kinesiología" required />
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label for="fieldDate">Fecha</label>
+            <input type="date" id="fieldDate" required />
+          </div>
+          <div class="form-group">
+            <label for="fieldTime">Hora</label>
+            <input type="time" id="fieldTime" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="fieldLocation">Lugar / Dirección</label>
+          <input type="text" id="fieldLocation" placeholder="Ej: Promove (Metro Pedro de Valdivia)" required />
+        </div>
+        <div class="form-group">
+          <label for="fieldStatus">Estado</label>
+          <select id="fieldStatus">
+            <option value="pendiente">Pendiente</option>
+            <option value="asistida">Asistida</option>
+            <option value="cancelada">Cancelada</option>
+          </select>
+        </div>
+        <div class="form-group">
+          <label for="fieldNotes">Notas (opcional)</label>
+          <textarea id="fieldNotes" placeholder="Ej: Frecuencia 2 veces/semana, llevar orden médica..."></textarea>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn-secondary" id="btnCancelForm">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar cita</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal Confirmación -->
+  <div class="modal-backdrop" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="confirmTitle">
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <h2 class="modal-title" id="confirmTitle">Confirmar</h2>
+        <button type="button" class="btn-close" id="btnCloseConfirm" aria-label="Cerrar">&times;</button>
+      </div>
+      <p id="confirmMessage" style="margin: 0 0 16px; color: var(--text-muted); font-size: 0.96rem;"></p>
+      <div class="modal-footer">
+        <button type="button" class="btn-secondary" id="btnCancelConfirm">Cancelar</button>
+        <button type="button" class="btn-danger" id="btnAcceptConfirm">Confirmar</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "citas_medicas_app_v1";
+
+      const INITIAL_APPOINTMENTS = [
+        {
+          id: "init-kine-2026-12-17",
+          category: "Kinesiología",
+          title: "Sesión de Kinesiología",
+          date: "2026-12-17",
+          time: "19:15",
+          location: "Promove (cerca de Metro Pedro de Valdivia)",
+          status: "pendiente",
+          notes: "Rutina sugerida: 2 veces por semana (ej. martes y jueves). Próxima cita confirmada."
+        },
+        {
+          id: "init-kine-2026-12-30",
+          category: "Kinesiología",
+          title: "Sesión de Kinesiología",
+          date: "2026-12-30",
+          time: "20:00",
+          location: "Promove (cerca de Metro Pedro de Valdivia)",
+          status: "pendiente",
+          notes: "Agenda de cuaderno."
+        },
+        {
+          id: "init-kine-2027-01-04",
+          category: "Kinesiología",
+          title: "Sesión de Kinesiología",
+          date: "2027-01-04",
+          time: "19:15",
+          location: "Promove (cerca de Metro Pedro de Valdivia)",
+          status: "pendiente",
+          notes: "Agenda de cuaderno."
+        },
+        {
+          id: "init-kine-2027-01-07",
+          category: "Kinesiología",
+          title: "Sesión de Kinesiología",
+          date: "2027-01-07",
+          time: "18:30",
+          location: "Promove (cerca de Metro Pedro de Valdivia)",
+          status: "pendiente",
+          notes: "Agenda de cuaderno."
+        },
+        {
+          id: "init-kine-2027-01-12",
+          category: "Kinesiología",
+          title: "Sesión de Kinesiología",
+          date: "2027-01-12",
+          time: "18:30",
+          location: "Promove (cerca de Metro Pedro de Valdivia)",
+          status: "pendiente",
+          notes: "Agenda de cuaderno."
+        },
+        {
+          id: "init-kine-2027-01-15",
+          category: "Kinesiología",
+          title: "Sesión de Kinesiología",
+          date: "2027-01-15",
+          time: "17:00",
+          location: "Promove (cerca de Metro Pedro de Valdivia)",
+          status: "pendiente",
+          notes: "Agenda de cuaderno."
+        },
+        {
+          id: "init-kine-2027-01-19",
+          category: "Kinesiología",
+          title: "Sesión de Kinesiología",
+          date: "2027-01-19",
+          time: "19:15",
+          location: "Promove (cerca de Metro Pedro de Valdivia)",
+          status: "pendiente",
+          notes: "Agenda de cuaderno."
+        },
+        {
+          id: "init-dental-2027-03-09",
+          category: "Dental",
+          title: "Control dental",
+          date: "2027-03-09",
+          time: "17:45",
+          location: "Clínica Vitales",
+          status: "pendiente",
+          notes: ""
+        }
+      ];
+
+      const CATEGORY_DEFAULTS = {
+        "Kinesiología": {
+          title: "Sesión de Kinesiología",
+          location: "Promove (cerca de Metro Pedro de Valdivia)"
+        },
+        "Dental": {
+          title: "Control dental",
+          location: "Clínica Vitales"
+        },
+        "Otras": {
+          title: "",
+          location: ""
+        }
+      };
+
+      const STATUS_LABELS = {
+        pendiente: "Pendiente",
+        asistida: "Asistida",
+        cancelada: "Cancelada"
+      };
+
+      const WEEKDAYS = ["domingo", "lunes", "martes", "miércoles", "jueves", "viernes", "sábado"];
+      const MONTHS = ["ene", "feb", "mar", "abr", "may", "jun", "jul", "ago", "sep", "oct", "nov", "dic"];
+
+      let appointments = loadAppointments();
+      let activeCategory = "Todas";
+      let activeStatus = "todos";
+      let confirmCallback = null;
+      let toastTimer = null;
+
+      // DOM refs
+      const listEl = document.getElementById("appointmentsList");
+      const statusFilterEl = document.getElementById("statusFilter");
+      const categoryFiltersEl = document.getElementById("categoryFilters");
+      const visibleCountLabel = document.getElementById("visibleCountLabel");
+
+      const statPendingEl = document.getElementById("statPending");
+      const statDoneEl = document.getElementById("statDone");
+      const statTotalEl = document.getElementById("statTotal");
+
+      const nextTitleEl = document.getElementById("nextTitle");
+      const nextMetaEl = document.getElementById("nextMeta");
+      const nextCountdownEl = document.getElementById("nextCountdown");
+
+      const formModal = document.getElementById("formModal");
+      const formModalTitle = document.getElementById("formModalTitle");
+      const appointmentForm = document.getElementById("appointmentForm");
+      const fieldId = document.getElementById("fieldId");
+      const fieldCategory = document.getElementById("fieldCategory");
+      const fieldTitle = document.getElementById("fieldTitle");
+      const fieldDate = document.getElementById("fieldDate");
+      const fieldTime = document.getElementById("fieldTime");
+      const fieldLocation = document.getElementById("fieldLocation");
+      const fieldStatus = document.getElementById("fieldStatus");
+      const fieldNotes = document.getElementById("fieldNotes");
+
+      const confirmModal = document.getElementById("confirmModal");
+      const confirmTitleEl = document.getElementById("confirmTitle");
+      const confirmMessageEl = document.getElementById("confirmMessage");
+      const importFileInput = document.getElementById("importFileInput");
+      const toastEl = document.getElementById("toast");
+
+      function cloneInitial() {
+        return INITIAL_APPOINTMENTS.map((item) => ({ ...item }));
+      }
+
+      function normalizeAppointment(raw) {
+        const validCategories = ["Kinesiología", "Dental", "Otras"];
+        const validStatuses = ["pendiente", "asistida", "cancelada"];
+        const category = validCategories.includes(raw.category) ? raw.category : "Otras";
+        const status = validStatuses.includes(raw.status) ? raw.status : "pendiente";
+        return {
+          id: String(raw.id || generateId()),
+          category,
+          title: String(raw.title || "Cita médica").trim(),
+          date: /^\d{4}-\d{2}-\d{2}$/.test(String(raw.date || "")) ? String(raw.date) : todayISO(),
+          time: /^\d{2}:\d{2}$/.test(String(raw.time || "")) ? String(raw.time) : "09:00",
+          location: String(raw.location || "Por definir").trim(),
+          status,
+          notes: String(raw.notes || "").trim()
+        };
+      }
+
+      function loadAppointments() {
+        try {
+          const saved = localStorage.getItem(STORAGE_KEY);
+          if (!saved) {
+            const init = cloneInitial();
+            localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+            return init;
+          }
+          const parsed = JSON.parse(saved);
+          if (Array.isArray(parsed)) {
+            return parsed.map(normalizeAppointment);
+          }
+        } catch (err) {
+          console.error("Error leyendo localStorage:", err);
+        }
+        return cloneInitial();
+      }
+
+      function saveAppointments() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(appointments));
+        } catch (err) {
+          showToast("No se pudo guardar en localStorage");
+        }
+      }
+
+      function generateId() {
+        return "cita-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 7);
+      }
+
+      function todayISO() {
+        const d = new Date();
+        const yyyy = d.getFullYear();
+        const mm = String(d.getMonth() + 1).padStart(2, "0");
+        const dd = String(d.getDate()).padStart(2, "0");
+        return `${yyyy}-${mm}-${dd}`;
+      }
+
+      function parseLocalDate(dateStr, timeStr) {
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const [hh, mm] = (timeStr || "00:00").split(":").map(Number);
+        return new Date(y, m - 1, d, hh, mm, 0, 0);
+      }
+
+      function formatDisplayDate(dateStr) {
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const dt = new Date(y, m - 1, d);
+        const weekday = WEEKDAYS[dt.getDay()];
+        const month = MONTHS[dt.getMonth()];
+        return `${weekday} ${d} ${month} ${y}`;
+      }
+
+      function getCountdownLabel(dateStr, timeStr) {
+        const now = new Date();
+        const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+        const [y, m, d] = dateStr.split("-").map(Number);
+        const targetStart = new Date(y, m - 1, d);
+        const diffDays = Math.round((targetStart - todayStart) / 86400000);
+
+        if (diffDays === 0) return "Hoy";
+        if (diffDays === 1) return "Mañana";
+        if (diffDays > 1) return `En ${diffDays} días`;
+        if (diffDays === -1) return "Ayer";
+        return `Hace ${Math.abs(diffDays)} días`;
+      }
+
+      function sortChronological(list) {
+        return [...list].sort((a, b) => {
+          const da = `${a.date} ${a.time}`;
+          const db = `${b.date} ${b.time}`;
+          return da.localeCompare(db);
+        });
+      }
+
+      function getNextPendingId(sortedList) {
+        const now = new Date();
+        // Prefer next pending appointment that is today or in the future; fallback to first pending
+        const upcoming = sortedList.find(
+          (item) => item.status === "pendiente" && parseLocalDate(item.date, item.time) >= new Date(now.getFullYear(), now.getMonth(), now.getDate())
+        );
+        if (upcoming) return upcoming.id;
+        const firstPending = sortedList.find((item) => item.status === "pendiente");
+        return firstPending ? firstPending.id : null;
+      }
+
+      function escapeHtml(text) {
+        const div = document.createElement("div");
+        div.textContent = text;
+        return div.innerHTML;
+      }
+
+      function render() {
+        const sorted = sortChronological(appointments);
+        const nextId = getNextPendingId(sorted);
+
+        // Update stats
+        const pendingCount = sorted.filter((a) => a.status === "pendiente").length;
+        const doneCount = sorted.filter((a) => a.status === "asistida").length;
+        statPendingEl.textContent = pendingCount;
+        statDoneEl.textContent = doneCount;
+        statTotalEl.textContent = sorted.length;
+
+        // Category pill counts
+        document.getElementById("countTodas").textContent = sorted.length;
+        document.getElementById("countKine").textContent = sorted.filter((a) => a.category === "Kinesiología").length;
+        document.getElementById("countDental").textContent = sorted.filter((a) => a.category === "Dental").length;
+        document.getElementById("countOtras").textContent = sorted.filter((a) => a.category === "Otras").length;
+
+        // Next appointment banner
+        const nextAppt = sorted.find((a) => a.id === nextId);
+        if (nextAppt) {
+          nextTitleEl.textContent = `${nextAppt.title} — ${nextAppt.time} hrs`;
+          nextMetaEl.textContent = `${formatDisplayDate(nextAppt.date)} · ${nextAppt.location}`;
+          nextCountdownEl.textContent = getCountdownLabel(nextAppt.date, nextAppt.time);
+        } else {
+          nextTitleEl.textContent = "Sin citas pendientes";
+          nextMetaEl.textContent = "Todas tus citas están asistidas o canceladas.";
+          nextCountdownEl.textContent = "";
+        }
+
+        // Apply filters
+        const filtered = sorted.filter((item) => {
+          const catOk = activeCategory === "Todas" || item.category === activeCategory;
+          const statusOk = activeStatus === "todos" || item.status === activeStatus;
+          return catOk && statusOk;
+        });
+
+        visibleCountLabel.textContent =
+          filtered.length === 1 ? "Mostrando 1 cita" : `Mostrando ${filtered.length} citas`;
+
+        if (filtered.length === 0) {
+          listEl.innerHTML = `
+            <div class="empty-state">
+              <strong>No hay citas en esta vista</strong>
+              <p>Prueba cambiando los filtros o agrega una nueva cita con el botón inferior.</p>
+            </div>
+          `;
+          return;
+        }
+
+        listEl.innerHTML = filtered
+          .map((item) => {
+            const catClass =
+              item.category === "Kinesiología"
+                ? "cat-kine"
+                : item.category === "Dental"
+                ? "cat-dental"
+                : "cat-otras";
+
+            const statusClass =
+              item.status === "asistida"
+                ? "status-asistida"
+                : item.status === "cancelada"
+                ? "status-cancelada"
+                : "status-pendiente";
+
+            const cardStateClass =
+              item.status === "asistida"
+                ? "is-asistida"
+                : item.status === "cancelada"
+                ? "is-cancelada"
+                : "";
+
+            const checkClass =
+              item.status === "asistida"
+                ? "checked"
+                : item.status === "cancelada"
+                ? "cancelled"
+                : "";
+
+            const checkIcon =
+              item.status === "cancelada"
+                ? `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>`
+                : `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+
+            const isNext = item.id === nextId;
+
+            return `
+              <article class="card ${cardStateClass}" data-id="${escapeHtml(item.id)}" data-category="${escapeHtml(item.category)}">
+                <div class="card-top">
+                  <div class="badges-wrap">
+                    <span class="cat-badge ${catClass}">${escapeHtml(item.category)}</span>
+                    <span class="status-badge ${statusClass}">${STATUS_LABELS[item.status]}</span>
+                    ${isNext ? `<span class="next-tag">Próxima</span>` : ""}
+                  </div>
+                </div>
+
+                <div class="card-body-row">
+                  <button
+                    type="button"
+                    class="check-toggle ${checkClass}"
+                    data-action="toggle-check"
+                    aria-label="${item.status === "asistida" ? "Marcar como pendiente" : "Marcar como asistida"}"
+                    title="${item.status === "asistida" ? "Marcar como pendiente" : "Marcar como asistida"}"
+                  >
+                    ${checkIcon}
+                  </button>
+
+                  <div class="card-info">
+                    <div class="card-datetime">
+                      <span class="card-date">${escapeHtml(formatDisplayDate(item.date))}</span>
+                      <span class="card-time">${escapeHtml(item.time)}</span>
+                    </div>
+                    <h3 class="card-title">${escapeHtml(item.title)}</h3>
+                    <div class="card-location">
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/>
+                        <circle cx="12" cy="10" r="3"/>
+                      </svg>
+                      <span>${escapeHtml(item.location)}</span>
+                    </div>
+                    ${item.notes ? `<div class="card-notes">${escapeHtml(item.notes)}</div>` : ""}
+                  </div>
+                </div>
+
+                <div class="card-actions">
+                  <div class="status-group" role="group" aria-label="Cambiar estado de cita">
+                    <button type="button" class="status-btn ${item.status === "pendiente" ? "active-pendiente" : ""}" data-action="set-status" data-status="pendiente">Pendiente</button>
+                    <button type="button" class="status-btn ${item.status === "asistida" ? "active-asistida" : ""}" data-action="set-status" data-status="asistida">Asistida</button>
+                    <button type="button" class="status-btn ${item.status === "cancelada" ? "active-cancelada" : ""}" data-action="set-status" data-status="cancelada">Cancelada</button>
+                  </div>
+
+                  <div class="crud-group">
+                    <button type="button" class="btn-small" data-action="edit" aria-label="Editar cita">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/>
+                        <path d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>
+                      </svg>
+                      Editar
+                    </button>
+                    <button type="button" class="btn-small btn-delete" data-action="delete" aria-label="Eliminar cita">
+                      <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <polyline points="3 6 5 6 21 6"/>
+                        <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+                        <path d="M10 11v6"/><path d="M14 11v6"/>
+                      </svg>
+                      Eliminar
+                    </button>
+                  </div>
+                </div>
+              </article>
+            `;
+          })
+          .join("");
+      }
+
+      // Event: Category filter pills
+      categoryFiltersEl.addEventListener("click", (e) => {
+        const btn = e.target.closest(".filter-pill");
+        if (!btn) return;
+        activeCategory = btn.dataset.cat;
+        categoryFiltersEl.querySelectorAll(".filter-pill").forEach((el) => {
+          el.classList.toggle("active", el.dataset.cat === activeCategory);
+        });
+        render();
+      });
+
+      // Event: Status dropdown
+      statusFilterEl.addEventListener("change", () => {
+        activeStatus = statusFilterEl.value;
+        render();
+      });
+
+      // Event: Card actions (delegated)
+      listEl.addEventListener("click", (e) => {
+        const actionBtn = e.target.closest("[data-action]");
+        if (!actionBtn) return;
+        const card = actionBtn.closest(".card");
+        if (!card) return;
+        const id = card.dataset.id;
+        const item = appointments.find((a) => a.id === id);
+        if (!item) return;
+
+        const action = actionBtn.dataset.action;
+
+        if (action === "toggle-check") {
+          item.status = item.status === "asistida" ? "pendiente" : "asistida";
+          saveAppointments();
+          render();
+          showToast(item.status === "asistida" ? "Marcada como asistida" : "Marcada como pendiente");
+        } else if (action === "set-status") {
+          const newStatus = actionBtn.dataset.status;
+          if (item.status !== newStatus) {
+            item.status = newStatus;
+            saveAppointments();
+            render();
+            showToast(`Estado actualizado: ${STATUS_LABELS[newStatus]}`);
+          }
+        } else if (action === "edit") {
+          openFormModal(item);
+        } else if (action === "delete") {
+          openConfirmModal(
+            "Eliminar cita",
+            `¿Seguro que deseas eliminar "${item.title}" del ${formatDisplayDate(item.date)} a las ${item.time}?`,
+            () => {
+              appointments = appointments.filter((a) => a.id !== id);
+              saveAppointments();
+              render();
+              showToast("Cita eliminada");
+            }
+          );
+        }
+      });
+
+      // Form modal helpers
+      function openFormModal(item) {
+        if (item) {
+          formModalTitle.textContent = "Editar cita";
+          fieldId.value = item.id;
+          fieldCategory.value = item.category;
+          fieldTitle.value = item.title;
+          fieldDate.value = item.date;
+          fieldTime.value = item.time;
+          fieldLocation.value = item.location;
+          fieldStatus.value = item.status;
+          fieldNotes.value = item.notes || "";
+        } else {
+          formModalTitle.textContent = "Nueva cita";
+          fieldId.value = "";
+          const defaultCat = activeCategory !== "Todas" ? activeCategory : "Kinesiología";
+          fieldCategory.value = defaultCat;
+          fieldTitle.value = CATEGORY_DEFAULTS[defaultCat].title;
+          fieldLocation.value = CATEGORY_DEFAULTS[defaultCat].location;
+          fieldDate.value = todayISO();
+          fieldTime.value = "18:30";
+          fieldStatus.value = "pendiente";
+          fieldNotes.value = "";
+        }
+        formModal.classList.add("open");
+      }
+
+      function closeFormModal() {
+        formModal.classList.remove("open");
+      }
+
+      // Auto-fill typical title & location when switching category on a new appointment
+      fieldCategory.addEventListener("change", () => {
+        if (fieldId.value) return; // Don't overwrite when editing an existing appointment
+        const cat = fieldCategory.value;
+        const knownTitles = Object.values(CATEGORY_DEFAULTS).map((d) => d.title);
+        const knownLocations = Object.values(CATEGORY_DEFAULTS).map((d) => d.location);
+        if (!fieldTitle.value.trim() || knownTitles.includes(fieldTitle.value.trim())) {
+          fieldTitle.value = CATEGORY_DEFAULTS[cat].title;
+        }
+        if (!fieldLocation.value.trim() || knownLocations.includes(fieldLocation.value.trim())) {
+          fieldLocation.value = CATEGORY_DEFAULTS[cat].location;
+        }
+      });
+
+      appointmentForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const existingId = fieldId.value;
+        const payload = normalizeAppointment({
+          id: existingId || generateId(),
+          category: fieldCategory.value,
+          title: fieldTitle.value,
+          date: fieldDate.value,
+          time: fieldTime.value,
+          location: fieldLocation.value,
+          status: fieldStatus.value,
+          notes: fieldNotes.value
+        });
+
+        if (existingId) {
+          const idx = appointments.findIndex((a) => a.id === existingId);
+          if (idx !== -1) {
+            appointments[idx] = payload;
+            showToast("Cita actualizada");
+          }
+        } else {
+          appointments.push(payload);
+          showToast("Cita agregada");
+        }
+
+        saveAppointments();
+        closeFormModal();
+        render();
+      });
+
+      document.getElementById("btnAdd").addEventListener("click", () => openFormModal(null));
+      document.getElementById("btnCloseForm").addEventListener("click", closeFormModal);
+      document.getElementById("btnCancelForm").addEventListener("click", closeFormModal);
+      formModal.addEventListener("click", (e) => {
+        if (e.target === formModal) closeFormModal();
+      });
+
+      // Confirm modal helpers
+      function openConfirmModal(title, message, onAccept) {
+        confirmTitleEl.textContent = title;
+        confirmMessageEl.textContent = message;
+        confirmCallback = onAccept;
+        confirmModal.classList.add("open");
+      }
+
+      function closeConfirmModal() {
+        confirmModal.classList.remove("open");
+        confirmCallback = null;
+      }
+
+      document.getElementById("btnCloseConfirm").addEventListener("click", closeConfirmModal);
+      document.getElementById("btnCancelConfirm").addEventListener("click", closeConfirmModal);
+      document.getElementById("btnAcceptConfirm").addEventListener("click", () => {
+        const cb = confirmCallback;
+        closeConfirmModal();
+        if (typeof cb === "function") cb();
+      });
+      confirmModal.addEventListener("click", (e) => {
+        if (e.target === confirmModal) closeConfirmModal();
+      });
+
+      // Export JSON
+      document.getElementById("btnExport").addEventListener("click", () => {
+        const dataStr = JSON.stringify(sortChronological(appointments), null, 2);
+        const blob = new Blob([dataStr], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `citas-medicas-${todayISO()}.json`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Respaldo JSON descargado");
+      });
+
+      // Import JSON
+      document.getElementById("btnImportTrigger").addEventListener("click", () => {
+        importFileInput.value = "";
+        importFileInput.click();
+      });
+
+      importFileInput.addEventListener("change", (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const parsed = JSON.parse(String(reader.result));
+            const list = Array.isArray(parsed) ? parsed : parsed && Array.isArray(parsed.appointments) ? parsed.appointments : null;
+            if (!list) {
+              showToast("El archivo JSON no tiene un formato válido");
+              return;
+            }
+            const normalized = list.map(normalizeAppointment);
+            openConfirmModal(
+              "Importar respaldo",
+              `Se encontraron ${normalized.length} citas en el archivo. ¿Deseas reemplazar tu lista actual con este respaldo?`,
+              () => {
+                appointments = normalized;
+                saveAppointments();
+                render();
+                showToast(`Se importaron ${normalized.length} citas`);
+              }
+            );
+          } catch (err) {
+            showToast("Error al leer el archivo JSON");
+          }
+        };
+        reader.readAsText(file);
+      });
+
+      // Copy summary
+      function copySummary() {
+        const sorted = sortChronological(appointments);
+        if (sorted.length === 0) {
+          showToast("No hay citas para copiar");
+          return;
+        }
+        const iconMap = {
+          pendiente: "⏳",
+          asistida: "✅",
+          cancelada: "❌"
+        };
+        const lines = ["📅 *Resumen de Mis Citas Médicas*", ""];
+        sorted.forEach((item) => {
+          lines.push(
+            `${iconMap[item.status]} ${formatDisplayDate(item.date)} · ${item.time} — ${item.title} (${item.category}) | ${item.location} [${STATUS_LABELS[item.status]}]`
+          );
+        });
+        const text = lines.join("\n");
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(
+            () => showToast("Resumen copiado al portapapeles"),
+            () => fallbackCopy(text)
+          );
+        } else {
+          fallbackCopy(text);
+        }
+      }
+
+      function fallbackCopy(text) {
+        const ta = document.createElement("textarea");
+        ta.value = text;
+        ta.style.position = "fixed";
+        ta.style.opacity = "0";
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand("copy");
+          showToast("Resumen copiado al portapapeles");
+        } catch (err) {
+          showToast("No se pudo copiar automáticamente");
+        }
+        document.body.removeChild(ta);
+      }
+
+      document.getElementById("btnCopySummary").addEventListener("click", copySummary);
+      document.getElementById("btnCopyHeader").addEventListener("click", copySummary);
+
+      // Reset to initial appointments
+      document.getElementById("btnReset").addEventListener("click", () => {
+        openConfirmModal(
+          "Restablecer citas iniciales",
+          "Esto borrará tus cambios actuales y restaurará las citas iniciales de Kinesiología y Control Dental. ¿Continuar?",
+          () => {
+            appointments = cloneInitial();
+            activeCategory = "Todas";
+            activeStatus = "todos";
+            statusFilterEl.value = "todos";
+            categoryFiltersEl.querySelectorAll(".filter-pill").forEach((el) => {
+              el.classList.toggle("active", el.dataset.cat === "Todas");
+            });
+            saveAppointments();
+            render();
+            showToast("Citas iniciales restablecidas");
+          }
+        );
+      });
+
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(() => {
+          toastEl.classList.remove("show");
+        }, 2500);
+      }
+
+      render();
+    })();
+  </script>
+</body>
+</html>
