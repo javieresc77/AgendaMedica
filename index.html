@@ -1061,6 +1061,10 @@
 
       const STORAGE_KEY = "citas_medicas_app_v1";
 
+      // Citas agregadas después de la primera versión: se suman una sola vez a los datos ya guardados
+      const ADDED_KEY = "citas_medicas_app_v1_agregadas";
+      const ADDED_IDS = ["init-kine-2026-12-28"];
+
       const INITIAL_APPOINTMENTS = [
         {
           id: "init-kine-2026-12-17",
@@ -1071,6 +1075,16 @@
           location: "Promove (cerca de Metro Pedro de Valdivia)",
           status: "pendiente",
           notes: "Rutina sugerida: 2 veces por semana (ej. martes y jueves). Próxima cita confirmada."
+        },
+        {
+          id: "init-kine-2026-12-28",
+          category: "Kinesiología",
+          title: "Sesión de Kinesiología",
+          date: "2026-12-28",
+          time: "16:15",
+          location: "Promove (cerca de Metro Pedro de Valdivia)",
+          status: "pendiente",
+          notes: "Agenda de cuaderno."
         },
         {
           id: "init-kine-2026-12-30",
@@ -1233,16 +1247,31 @@
           if (!saved) {
             const init = cloneInitial();
             localStorage.setItem(STORAGE_KEY, JSON.stringify(init));
+            localStorage.setItem(ADDED_KEY, JSON.stringify(ADDED_IDS));
             return init;
           }
           const parsed = JSON.parse(saved);
           if (Array.isArray(parsed)) {
-            return parsed.map(normalizeAppointment);
+            return addNewInitials(parsed.map(normalizeAppointment));
           }
         } catch (err) {
           console.error("Error leyendo localStorage:", err);
         }
         return cloneInitial();
+      }
+
+      function addNewInitials(list) {
+        const done = JSON.parse(localStorage.getItem(ADDED_KEY) || "[]");
+        const pending = ADDED_IDS.filter((id) => !done.includes(id));
+        if (!pending.length) return list;
+        const extra = cloneInitial().filter(
+          (item) => pending.includes(item.id) &&
+            !list.some((a) => a.id === item.id || (a.date === item.date && a.time === item.time))
+        );
+        const merged = [...list, ...extra];
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
+        localStorage.setItem(ADDED_KEY, JSON.stringify([...done, ...pending]));
+        return merged;
       }
 
       function saveAppointments() {
